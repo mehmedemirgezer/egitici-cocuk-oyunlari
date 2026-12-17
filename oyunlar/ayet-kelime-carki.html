@@ -1,0 +1,448 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Âyet Kelime Çarkı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: one full-screen stage — the wheel fills the centre, Hüdhüd perches bottom-left, the teacher's controls float along the bottom. Single committed night-sky look. */
+:root{
+  --night:#1b1f4b; --night-2:#262b63; --star:#3a3f86;
+  --gold:#f5c443; --gold-deep:#c98d16; --ink:#2a1e3a; --cream:#fff6e4;
+  --s1:#ffc857; --s2:#ff9a76; --s3:#8fded2; --s4:#c4b5f7;
+  --ar:"Amiri Quran","Amiri","Scheherazade New","Traditional Arabic",serif;
+  --ui:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font-family:var(--ui);overflow:hidden;
+  background-image:radial-gradient(circle at 50% 45%,var(--night-2),var(--night) 70%);
+  -webkit-user-select:none;user-select:none;touch-action:none}
+#pattern{position:fixed;inset:0;opacity:.35;pointer-events:none}
+#stage{position:fixed;inset:0;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#zoom{position:absolute;left:50%;top:50%;will-change:transform}
+#wheel{display:block;width:100%;height:100%;overflow:visible;cursor:grab}
+#wheel:active{cursor:grabbing}
+.slice-ar{font-family:var(--ar);direction:rtl}
+#pointer{transform-origin:0 -478px}
+#pointer.tick{animation:tick .14s ease-out}
+@keyframes tick{0%{transform:rotate(0)}40%{transform:rotate(-14deg)}100%{transform:rotate(0)}}
+.bulb{transition:fill .2s}
+
+/* top bar */
+#title{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));
+  font-weight:800;font-size:1.25rem;letter-spacing:.02em;color:var(--gold);pointer-events:none;line-height:1.1}
+#title small{display:block;font-weight:500;font-size:.8rem;color:var(--cream);opacity:.7;letter-spacing:.04em}
+
+/* controls */
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 32px);z-index:5}
+button{font-family:var(--ui);font-weight:700;border:0;cursor:pointer;color:var(--ink);touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
+.round{width:54px;height:54px;border-radius:50%;background:var(--cream);font-size:1.6rem;line-height:1;
+  box-shadow:0 4px 0 #b9a98d}
+.round:active,.big:active{transform:translateY(3px);box-shadow:none}
+.big{height:62px;padding:0 26px;border-radius:31px;font-size:1.3rem;letter-spacing:.03em}
+#spinBtn{background:var(--s3);box-shadow:0 5px 0 #4a9e93}
+#mashBtn{background:var(--gold);box-shadow:0 5px 0 var(--gold-deep)}
+#mashBtn span{font-family:var(--ar);font-size:1.2rem;margin-inline-start:6px}
+#soundBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));
+  width:44px;height:44px;font-size:1.2rem;z-index:5}
+
+/* Hüdhüd */
+#bird{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  width:clamp(110px,16vmin,170px);z-index:4;cursor:pointer;transform-origin:50% 90%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#bird svg{width:100%;display:block;overflow:visible}
+#bird .lid{display:none}
+#bird.blink .lid{display:block}
+#bird .happy{display:none}
+#bird.dance .happy{display:block}
+#bird.dance .eyes{display:none}
+#bird.dance{animation:dance .5s ease-in-out 3}
+@keyframes dance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-10deg) translateY(-14px)}75%{transform:rotate(10deg) translateY(-14px)}}
+#bird.hop{animation:hop .45s ease-out}
+@keyframes hop{0%,100%{translate:0 0}40%{translate:0 -22px}}
+/* gıdıklanma: kıpır kıpır sallanır, gözlerini kısar (^ ^); arka arkaya 4 dokunuşta takla */
+#bird svg{transform-origin:50% 62%}
+#bird.tickle .happy,#bird.flip .happy{display:block}
+#bird.tickle .eyes,#bird.flip .eyes{display:none}
+#bird.tickle svg{animation:wiggle .11s linear 6}
+@keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-8deg) scale(1.05,.95)}75%{transform:rotate(8deg) scale(.95,1.05)}}
+#bird.flip svg{animation:flip .9s cubic-bezier(.35,0,.25,1)}
+@keyframes flip{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-80px) rotate(-200deg)}65%{transform:translateY(-80px) rotate(-360deg)}100%{transform:translateY(0) rotate(-360deg)}}
+.tk{position:fixed;z-index:7;pointer-events:none;font-family:var(--ui);font-weight:800;font-size:1.35rem;color:var(--cream);
+  text-shadow:0 2px 0 var(--night);white-space:nowrap;animation:tk 1s ease-out both}
+@keyframes tk{0%{opacity:0;transform:translate(-50%,0) scale(.4)}18%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-95px) rotate(var(--rot,0deg)) scale(1)}}
+
+/* card */
+#scrim{position:fixed;inset:0;background:rgba(10,12,40,.62);display:grid;place-items:center;z-index:6;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#card{width:min(440px,100%);border-radius:28px;padding:26px 24px 22px;color:var(--ink);text-align:center;
+  box-shadow:0 10px 0 rgba(0,0,0,.25),0 30px 60px rgba(0,0,0,.35);border:6px solid var(--cream);
+  animation:pop .45s cubic-bezier(.3,1.6,.5,1);display:grid;gap:6px}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+#cPic{font-size:clamp(90px,22vmin,150px);line-height:1.15;height:1.15em;display:grid;place-items:center}
+#cPic svg{height:1em;width:auto}
+#cAr{font-family:var(--ar);font-size:clamp(64px,15vmin,104px);line-height:1.5;direction:rtl}
+#cRead{font-weight:800;font-size:1.25rem}
+#cMean{font-size:1.05rem;opacity:.85}
+#cSrc{font-size:.85rem;opacity:.7;letter-spacing:.03em}
+#cBtns{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+#cMash{background:var(--gold);box-shadow:0 5px 0 var(--gold-deep)}
+#cClose{background:var(--cream);box-shadow:0 5px 0 #b9a98d}
+
+/* celebration */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+#banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;text-align:center;
+  color:var(--gold);text-shadow:0 5px 0 var(--gold-deep),0 12px 30px rgba(0,0,0,.4)}
+#banner .ar{font-family:var(--ar);font-size:clamp(70px,16vmin,150px);line-height:1.3;direction:rtl;display:block}
+#banner .tr{font-weight:800;font-size:clamp(44px,10vmin,96px);line-height:1;color:var(--cream);
+  text-shadow:0 5px 0 #c86a4a,0 12px 30px rgba(0,0,0,.4)}
+#banner.show{animation:bannerIn 2.4s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}
+  28%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  80%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-58%) scale(.95)}}
+#hint{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:200px;
+  font-size:.85rem;line-height:1.55;opacity:.65;pointer-events:none;display:none}
+@media (min-aspect-ratio:3/2){#hint{display:block}}
+@media (max-width:560px){.big{height:54px;padding:0 18px;font-size:1.1rem}.round{width:46px;height:46px;font-size:1.3rem}
+  #bird{bottom:calc(140px + env(safe-area-inset-bottom,0px))}#hint{display:none}}
+@media (prefers-reduced-motion:reduce){#bird.dance,#bird.hop,#bird.tickle svg,#bird.flip svg,.tk,#card,#banner.show{animation-duration:.01s}}
+</style>
+
+<svg id="pattern" aria-hidden="true"><defs>
+  <pattern id="pt" width="80" height="80" patternUnits="userSpaceOnUse">
+    <g transform="translate(40 40)" fill="none" stroke="#3a3f86" stroke-width="1.5">
+      <rect x="-14" y="-14" width="28" height="28"/><rect x="-14" y="-14" width="28" height="28" transform="rotate(45)"/>
+    </g></pattern></defs><rect width="100%" height="100%" fill="url(#pt)"/></svg>
+
+<!-- shared pictures -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="fig" viewBox="0 0 100 100">
+    <path d="M50 14 C56 14 58 22 58 26 C78 34 86 56 80 72 C74 88 60 94 50 94 C40 94 26 88 20 72 C14 56 22 34 42 26 C42 22 44 14 50 14Z" fill="#7b3f8c"/>
+    <path d="M30 60 C32 74 42 84 52 86" stroke="#b679c6" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M50 16 C50 8 54 4 60 2" stroke="#5b7a2c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M56 8 C66 0 80 4 84 10 C74 16 62 14 56 8Z" fill="#7fae3a"/>
+  </symbol>
+  <symbol id="hud" viewBox="20 10 180 215">
+    <g transform="translate(112,60)"><g id="crest">
+      <g transform="rotate(-58)"><use href="#feather"/></g><g transform="rotate(-29)"><use href="#feather"/></g>
+      <use href="#feather"/><g transform="rotate(29)"><use href="#feather"/></g><g transform="rotate(58)"><use href="#feather"/></g></g></g>
+    <ellipse cx="112" cy="166" rx="50" ry="40" fill="#ffb877"/><ellipse cx="112" cy="176" rx="31" ry="25" fill="#fff0dc"/>
+    <use href="#wing" transform="translate(68,150)"/><use href="#wing" transform="translate(156,150) scale(-1,1)"/>
+    <circle cx="112" cy="106" r="57" fill="#ffc48e"/>
+    <circle cx="90" cy="104" r="21" fill="#fff"/><circle cx="134" cy="104" r="21" fill="#fff"/>
+    <circle cx="91" cy="105" r="13" fill="#2a2440"/><circle cx="135" cy="105" r="13" fill="#2a2440"/>
+    <circle cx="95.5" cy="98.8" r="4.9" fill="#fff"/><circle cx="139.5" cy="98.8" r="4.9" fill="#fff"/>
+    <ellipse cx="76" cy="130" rx="13" ry="8" fill="#ff8fa3" opacity=".75"/><ellipse cx="148" cy="130" rx="13" ry="8" fill="#ff8fa3" opacity=".75"/>
+    <path d="M110 128 C120 129 132 131 142 134 C134 139 120 139 111 134 C108 132 108 129 110 128Z" fill="#6e5560"/>
+    <path d="M108 118 C120 113 136 117 148 131 C136 129 122 128 110 129 C105 127 104 121 108 118Z" fill="#3e2e36"/>
+  </symbol>
+  <g id="feather"><path d="M0,0 C-13,-15.4 -11.7,-35.2 0,-44 C11.7,-35.2 13,-15.4 0,0Z" fill="#ffa45c" stroke="#d9741f" stroke-width="2"/>
+    <path d="M-9.75,-34.32 Q0,-30.8 9.75,-34.32 L7.15,-37.84 Q0,-35.2 -7.15,-37.84Z" fill="#fff"/>
+    <path d="M-7.15,-37.84 Q0,-35.2 7.15,-37.84 C5.2,-41.8 2.6,-44 0,-44 C-2.6,-44 -5.2,-41.8 -7.15,-37.84Z" fill="#2b2230"/></g>
+  <g id="wing"><path d="M0,0 C26,-6 44,18 40,48 C26,46 8,34 0,0Z" fill="#2b2230"/>
+    <path d="M6,12 Q24,16 38,22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M9,23 Q24,27 36,33" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <g id="tail"><path d="M-9,0 L-8,46 Q0,54 8,46 L9,0Z" fill="#2b2230"/><rect x="-9" y="26" width="18" height="7" fill="#fff"/></g>
+</defs></svg>
+
+<div id="title">Âyet Kelime Çarkı<small>Kur'ân'dan 12 kelime</small></div>
+<div id="hint">Çarkı parmakla savur, döner<br>Kelimeye dokun, yakınlaşır<br>Tekrar dokun, kart açılır<br>Hüdhüd'e dokun, gıdıklanır</div>
+<button id="soundBtn" class="round" aria-label="Sesi aç/kapat">🔊</button>
+
+<div id="stage"><div id="zoom"><svg id="wheel" viewBox="-520 -540 1040 1060" aria-label="Kelime çarkı"></svg></div></div>
+
+<div id="bird" title="Minik Hüdhüd">
+<svg viewBox="20 0 190 230" aria-hidden="true">
+  <g id="birdTilt" style="transform-origin:112px 150px;transition:transform .3s">
+  <g transform="translate(78,176) rotate(25)"><use href="#tail"/></g><g transform="translate(78,176) rotate(45)"><use href="#tail"/></g><g transform="translate(78,176) rotate(65)"><use href="#tail"/></g>
+  <g transform="translate(112,60)"><g transform="rotate(-58)"><use href="#feather"/></g><g transform="rotate(-29)"><use href="#feather"/></g><use href="#feather"/><g transform="rotate(29)"><use href="#feather"/></g><g transform="rotate(58)"><use href="#feather"/></g></g>
+  <ellipse cx="112" cy="166" rx="50" ry="40" fill="#ffb877"/><ellipse cx="112" cy="176" rx="31" ry="25" fill="#fff0dc"/>
+  <use href="#wing" transform="translate(68,150)"/><use href="#wing" transform="translate(156,150) scale(-1,1)"/>
+  <circle cx="112" cy="106" r="57" fill="#ffc48e"/>
+  <circle cx="90" cy="104" r="21" fill="#fff"/><circle cx="134" cy="104" r="21" fill="#fff"/>
+  <g class="eyes">
+    <g id="pupL"><circle cx="91" cy="105" r="13" fill="#2a2440"/><circle cx="95.5" cy="98.8" r="4.9" fill="#fff"/><circle cx="85.8" cy="109.8" r="2.3" fill="#fff"/></g>
+    <g id="pupR"><circle cx="135" cy="105" r="13" fill="#2a2440"/><circle cx="139.5" cy="98.8" r="4.9" fill="#fff"/><circle cx="129.8" cy="109.8" r="2.3" fill="#fff"/></g>
+  </g>
+  <rect class="lid" x="68" y="82" width="44" height="44" rx="22" fill="#ffc48e"/><rect class="lid" x="112" y="82" width="44" height="44" rx="22" fill="#ffc48e"/>
+  <g class="happy" fill="none" stroke="#2a2440" stroke-width="6" stroke-linecap="round"><path d="M73.2 106 Q90 85.1 106.8 106"/><path d="M117.2 106 Q134 85.1 150.8 106"/></g>
+  <ellipse cx="76" cy="130" rx="13" ry="8" fill="#ff8fa3" opacity=".75"/><ellipse cx="148" cy="130" rx="13" ry="8" fill="#ff8fa3" opacity=".75"/>
+  <path d="M110 128 C120 129 132 131 142 134 C134 139 120 139 111 134 C108 132 108 129 110 128Z" fill="#6e5560"/>
+  <path d="M108 118 C120 113 136 117 148 131 C136 129 122 128 110 129 C105 127 104 121 108 118Z" fill="#3e2e36"/>
+  <path d="M113 119 C122 117 131 119 138 124" stroke="#8a7480" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M98 200 v14 M92 214 h12 M124 200 v14 M118 214 h12" stroke="#8a6a5a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg></div>
+
+<div id="bar">
+  <button class="round" id="zOut" aria-label="Uzaklaş">−</button>
+  <button class="round" id="zIn" aria-label="Yakınlaş">+</button>
+  <button class="big" id="spinBtn">Çevir</button>
+  <button class="big" id="mashBtn">Maşaallah<span>مَا شَاءَ اللّٰهُ</span></button>
+</div>
+
+<div id="scrim" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cRead">
+  <div id="cPic"></div><div id="cAr"></div><div id="cRead"></div><div id="cMean"></div><div id="cSrc"></div>
+  <div id="cBtns"><button class="big" id="cMash">Maşaallah!</button><button class="big" id="cClose">Kapat</button></div>
+</div></div>
+
+<canvas id="fx"></canvas>
+<div id="banner" hidden><span class="ar">مَا شَاءَ اللّٰهُ</span><span class="tr">Maşaallah!</span></div>
+
+<script>
+const WORDS=[
+ {ar:"اَلشَّمْسُ",read:"eş-şems",mean:"güneş",pic:"☀️",src:"Şems Sûresi · 1. âyet"},
+ {ar:"اَلْقَمَرُ",read:"el-kamer",mean:"ay",pic:"🌙",src:"Şems Sûresi · 2. âyet"},
+ {ar:"اَللَّيْلُ",read:"el-leyl",mean:"gece",pic:"🌃",src:"Şems Sûresi · 4. âyet"},
+ {ar:"اَلسَّمَاءُ",read:"es-semâ",mean:"gök",pic:"🌤️",src:"Şems Sûresi · 5. âyet"},
+ {ar:"اَلْاَرْضُ",read:"el-arz",mean:"yer, yeryüzü",pic:"🌍",src:"Şems Sûresi · 6. âyet"},
+ {ar:"اَلْفِـيلُ",read:"el-fîl",mean:"fil",pic:"🐘",src:"Fîl Sûresi · 1. âyet"},
+ {ar:"طَيْرًا",read:"tayran",mean:"kuşlar",pic:"🐦",src:"Fîl Sûresi · 3. âyet"},
+ {ar:"اَلْقَلَمُ",read:"el-kalem",mean:"kalem",pic:"✏️",src:"Alak Sûresi · 4. âyet"},
+ {ar:"اَلتِّـينُ",read:"et-tîn",mean:"incir",pic:"#fig",src:"Tîn Sûresi · 1. âyet"},
+ {ar:"اَلزَّيْتُونُ",read:"ez-zeytûn",mean:"zeytin",pic:"🫒",src:"Tîn Sûresi · 1. âyet"},
+ {ar:"اَلنَّاسُ",read:"en-nâs",mean:"insanlar",pic:"👨‍👩‍👧‍👦",src:"Nâs Sûresi · 1. âyet"},
+ {ar:"اَلْهُدْهُدُ",read:"el-hüdhüd",mean:"hüdhüd kuşu",pic:"#hud",src:"Neml Sûresi · 20. âyet"},
+];
+const N=WORDS.length, STEP=360/N, R_OUT=440;
+const COLORS=["#ffc857","#ff9a76","#8fded2","#c4b5f7"];
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+const wheel=$("#wheel"), zoomEl=$("#zoom"), stage=$("#stage"), bird=$("#bird");
+
+/* ---------- build wheel ---------- */
+const pt=(r,a)=>{const t=a*Math.PI/180;return[r*Math.sin(t),-r*Math.cos(t)]};
+function picSVG(p,y,size){
+  if(p[0]==="#") return `<use href="${p}" x="${-size/2}" y="${y-size/2}" width="${size}" height="${size}"/>`;
+  return `<text y="${y}" font-size="${size*0.82}" text-anchor="middle" dominant-baseline="central">${p}</text>`;
+}
+let html=`<circle r="${R_OUT+46}" fill="#c98d16"/><circle r="${R_OUT+34}" fill="#f5c443"/><g id="rot">`;
+WORDS.forEach((w,i)=>{
+  const a0=i*STEP-STEP/2,a1=i*STEP+STEP/2,[x0,y0]=pt(R_OUT,a0),[x1,y1]=pt(R_OUT,a1);
+  html+=`<g class="slice" data-i="${i}"><path d="M0 0 L${x0} ${y0} A${R_OUT} ${R_OUT} 0 0 1 ${x1} ${y1}Z" fill="${COLORS[i%4]}" stroke="#fff6e4" stroke-width="5"/>
+  <g transform="rotate(${i*STEP})">${picSVG(w.pic,-235,104)}
+  <text class="slice-ar" y="-365" font-size="58" fill="#2a1e3a" text-anchor="middle" dominant-baseline="central">${w.ar}</text></g></g>`;
+});
+// hub: eight-pointed star (Rub el Hizb)
+html+=`</g><g id="hub"><circle r="92" fill="#fff6e4"/><rect x="-62" y="-62" width="124" height="124" fill="#1b1f4b"/><rect x="-62" y="-62" width="124" height="124" fill="#1b1f4b" transform="rotate(45)"/><circle r="40" fill="#f5c443"/><circle r="20" fill="#1b1f4b"/></g>`;
+for(let k=0;k<24;k++){const[x,y]=pt(R_OUT+40,k*15);html+=`<circle class="bulb" cx="${x}" cy="${y}" r="8" fill="#fff6e4"/>`}
+html+=`<g id="pointer"><path d="M-34 -512 L34 -512 L0 -440Z" fill="#ff5d73" stroke="#fff6e4" stroke-width="6" stroke-linejoin="round"/><circle cy="-500" r="9" fill="#fff6e4"/></g>
+<circle id="focusMark" cx="0" cy="-300" r="1" fill="none"/>`;
+wheel.innerHTML=html;
+const rotG=$("#rot"), pointer=$("#pointer"), bulbs=[...wheel.querySelectorAll(".bulb")];
+
+/* ---------- state ---------- */
+let R=0, z=1, zTarget=1, anim=null, cardOpen=false, lastIdx=0, lastPtr=null, lastPtrT=0, focusIdx=null;
+const ZMAX=3.2;
+const topIndex=()=>((Math.round(-R/STEP)%N)+N)%N;
+function setR(v){R=v;rotG.setAttribute("transform",`rotate(${R})`);
+  const i=topIndex(); if(i!==lastIdx){lastIdx=i;tickFx()}}
+
+/* ---------- layout & zoom ---------- */
+let S=600;
+function layout(){
+  const w=innerWidth,h=innerHeight-90;S=Math.min(w-24,h*0.98,900);
+  zoomEl.style.width=S+"px";zoomEl.style.height=S*1060/1040+"px";applyZoom();
+}
+function applyZoom(){
+  const H=S*1060/1040, px=S/2, py=H*(240/1060); // focus point (0,-300) in viewBox
+  const t=Math.min(1,(z-1)/0.8), ty=(H/2-py)*t;
+  zoomEl.style.transformOrigin=`${px}px ${py}px`;
+  zoomEl.style.transform=`translate(-50%,calc(-50% - 30px)) translate(0,${ty}px) scale(${z})`;
+}
+addEventListener("resize",layout);layout();
+function zoomTo(v){zTarget=Math.max(1,Math.min(ZMAX,v))}
+$("#zIn").onclick=()=>zoomTo(zTarget*1.4);
+$("#zOut").onclick=()=>zoomTo(zTarget/1.4);
+stage.addEventListener("wheel",e=>{e.preventDefault();zoomTo(zTarget*Math.exp(-e.deltaY*0.0018))},{passive:false});
+
+/* ---------- animation helpers ---------- */
+function animateR(to,ms,ease,done){
+  const from=R,t0=performance.now();
+  anim={stop:false};const me=anim;
+  (function f(t){if(me.stop)return;const k=Math.min(1,(t-t0)/ms);setR(from+(to-from)*ease(k));
+    if(k<1)requestAnimationFrame(f);else{anim=null;done&&done()}})(t0);
+}
+const easeOut=k=>1-Math.pow(1-k,3), easeIO=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function stopAnim(){if(anim){anim.stop=true;anim=null}}
+function nearestAligned(i){const base=-i*STEP;let k=Math.round((R-base)/360);return base+k*360}
+
+let spinning=false;
+function spin(){
+  if(spinning||cardOpen)return;closeCard();stopAnim();spinning=true;zoomTo(1);
+  const k=Math.floor(Math.random()*N);let to=nearestAligned(k);while(to<R+2160)to+=360;
+  to+=(Math.random()-.5)*STEP*0.6;
+  animateR(to,3400,easeOut,()=>{spinning=false;land()});
+}
+function land(){focusIdx=topIndex();bird.classList.remove("hop");void bird.offsetWidth;bird.classList.add("hop");
+  setTimeout(()=>openCard(focusIdx),350)}
+$("#spinBtn").onclick=spin;
+
+/* ---------- drag to spin, tap to focus, pinch to zoom ---------- */
+const ptrs=new Map();let drag=null,pinch=null;
+function angleAt(x,y){const b=wheel.getBoundingClientRect();
+  const cx=b.left+b.width/2, cy=b.top+b.height*(540/1060);
+  return{a:Math.atan2(x-cx,-(y-cy))*180/Math.PI,d:Math.hypot(x-cx,y-cy)/(b.width/1040)}}
+wheel.addEventListener("pointerdown",e=>{
+  wheel.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const[p,q]=[...ptrs.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y),z:zTarget};drag=null;return}
+  if(spinning||cardOpen)return;stopAnim();
+  const {a}=angleAt(e.clientX,e.clientY);
+  drag={a0:a,last:a,R0:R,x:e.clientX,y:e.clientY,t:performance.now(),moved:0,samples:[[performance.now(),R]]};
+});
+wheel.addEventListener("pointermove",e=>{
+  lastPtr={x:e.clientX,y:e.clientY};lastPtrT=performance.now();
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size===2){const[p,q]=[...ptrs.values()];zoomTo(pinch.z*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d);return}
+  if(!drag)return;
+  const {a}=angleAt(e.clientX,e.clientY);let d=a-drag.last;if(d>180)d-=360;if(d<-180)d+=360;drag.last=a;
+  setR(R+d);drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));
+  const now=performance.now();drag.samples.push([now,R]);while(drag.samples.length>2&&now-drag.samples[0][0]>90)drag.samples.shift();
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
+  if(!drag)return;const dr=drag;drag=null;
+  if(dr.moved<8){tapAt(e.clientX,e.clientY);return}
+  const s=dr.samples,[t0,r0]=s[0],[t1,r1]=s[s.length-1];let v=(t1-t0)>0?(r1-r0)/(t1-t0):0; // deg/ms
+  if(Math.abs(v)>0.15){ // flick: even a light flick gives a lively spin
+    spinning=true;zoomTo(1);const sg=Math.sign(v);let sp=Math.min(2.6,Math.max(1.4,Math.abs(v)*2.5));let tp=performance.now();anim={stop:false};const me=anim;
+    (function f(t){if(me.stop){spinning=false;return}const dt=Math.max(0,Math.min(50,t-tp));tp=t;setR(R+sg*sp*dt);sp-=(0.00035+0.0008*sp)*dt;
+      if(sp>0.04)requestAnimationFrame(f);else{anim=null;animateR(nearestAligned(topIndex()),260,easeIO,()=>{spinning=false;land()})}})(tp);
+  }else animateR(nearestAligned(topIndex()),300,easeIO);
+}
+wheel.addEventListener("pointerup",endPtr);wheel.addEventListener("pointercancel",endPtr);
+function tapAt(x,y){
+  const {a,d}=angleAt(x,y);if(d>R_OUT+50)return;
+  if(d<95){spin();return} // tap the hub = spin
+  const i=((Math.round((a-R)/STEP)%N)+N)%N;
+  if(i===topIndex()&&zTarget>1.6&&Math.abs(R-nearestAligned(i))<2){openCard(i);return}
+  focusIdx=i;animateR(nearestAligned(i),480,easeIO);zoomTo(2.3);
+}
+
+/* ---------- card ---------- */
+function picHTML(p){return p[0]==="#"?`<svg viewBox="0 0 100 100"><use href="${p}" width="100" height="100"/></svg>`:p}
+function openCard(i){
+  const w=WORDS[i];cardOpen=true;
+  $("#cPic").innerHTML=picHTML(w.pic);$("#cAr").textContent=w.ar;$("#cRead").textContent=w.read;
+  $("#cMean").textContent="“"+w.mean+"”";$("#cSrc").textContent=w.src;$("#card").style.background=COLORS[i%4];
+  $("#scrim").hidden=false;$("#cMash").focus({preventScroll:true});
+}
+function closeCard(){cardOpen=false;$("#scrim").hidden=true}
+$("#cClose").onclick=closeCard;
+$("#scrim").addEventListener("pointerdown",e=>{if(e.target.id==="scrim")closeCard()});
+$("#cMash").onclick=()=>celebrate();
+$("#mashBtn").onclick=()=>celebrate();
+
+/* ---------- sound ---------- */
+let ac=null,soundOn=true;
+function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ac}
+function tone(f,t,d,type="sine",g=.15){const a=ctx();if(!a||!soundOn)return;const o=a.createOscillator(),v=a.createGain();
+  o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,a.currentTime+t);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);
+  o.connect(v).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.02)}
+let lastTick=0;
+function tickFx(){pointer.classList.remove("tick");void pointer.getBBox();pointer.classList.add("tick");
+  const n=performance.now();if(n-lastTick>45){lastTick=n;tone(1400,0,.04,"square",.05)}}
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").textContent=soundOn?"🔊":"🔇"};
+addEventListener("pointerdown",()=>{const a=ctx();a&&a.state==="suspended"&&a.resume()},{once:true});
+
+/* ---------- confetti ---------- */
+const cv=$("#fx"),g=cv.getContext("2d");let parts=[],fxOn=false;
+function sizeFx(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+addEventListener("resize",sizeFx);sizeFx();
+const CONF=["#ffc857","#ff9a76","#8fded2","#c4b5f7","#ff5d73","#fff6e4","#f5c443"];
+// Her kutlama en fazla FX_MS sürer; son FADE_MS içinde yavaşça kaybolur.
+const FX_MS=3200,FADE_MS=700;let fxPrev=0;
+function celebrate(){
+  const W=innerWidth,H=innerHeight,now=performance.now();
+  for(let k=0;k<220;k++){const fromL=k%2===0;parts.push({t0:now,x:fromL?-10:W+10,y:H*0.75,vx:(fromL?1:-1)*(240+Math.random()*540),vy:-(540+Math.random()*700),
+    w:8+Math.random()*8,h:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*18,c:CONF[k%CONF.length]})}
+  for(let k=0;k<16;k++){parts.push({t0:now,x:40+Math.random()*Math.max(0,W-80),y:-30+Math.random()*H*0.45,vx:(Math.random()-.5)*60,vy:120+Math.random()*120,
+    r:(Math.random()-.5)*.6,vr:(Math.random()-.5)*1.5,c:CONF[k%CONF.length],txt:k%2?"Maşaallah":"مَا شَاءَ اللّٰهُ",s:22+Math.random()*16})}
+  const b=$("#banner");b.hidden=false;b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
+  clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>{b.hidden=true},2500);
+  bird.classList.remove("dance");void bird.offsetWidth;bird.classList.add("dance");
+  setTimeout(()=>bird.classList.remove("dance"),1600);
+  [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,"triangle",.18));tone(1319,.48,.6,"triangle",.14);
+  if(!fxOn){fxOn=true;fxPrev=performance.now();requestAnimationFrame(fxLoop)}
+}
+function fxLoop(t){
+  const dt=Math.max(0,Math.min(.05,(t-fxPrev)/1000));fxPrev=t;
+  const d=devicePixelRatio;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>t-p.t0<FX_MS&&p.y<innerHeight+60);
+  for(const p of parts){const age=Math.max(0,t-p.t0);p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+    if(p.txt){p.vy+=60*dt}else{p.vy+=1000*dt;p.vx*=Math.pow(.4,dt)}
+    g.save();g.globalAlpha=Math.min(1,(FX_MS-age)/FADE_MS);g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;
+    if(p.txt){const sc=Math.min(1,.3+age/300);g.scale(sc,sc)}
+    if(p.txt){g.font=`800 ${p.s}px ${p.txt[0]==="M"?'"Baloo 2",sans-serif':'"Amiri Quran",serif'}`;g.textAlign="center";
+      g.strokeStyle="#1b1f4b";g.lineWidth=4;g.strokeText(p.txt,0,0);g.fillText(p.txt,0,0)}
+    else{g.scale(1,Math.cos(age*.009));g.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+    g.restore()}
+  if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;g.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+/* ---------- Hüdhüd looks where the teacher focuses ---------- */
+const pupL=$("#pupL"),pupR=$("#pupR"),tilt=$("#birdTilt");let lx=0,ly=0;
+function focusPoint(){
+  if(cardOpen){const b=$("#card").getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.35]}
+  if(lastPtr&&performance.now()-lastPtrT<1500&&!spinning)return[lastPtr.x,lastPtr.y];
+  const b=$("#focusMark").getBoundingClientRect();return[b.left,b.top];
+}
+function loop(){
+  // smooth zoom
+  if(Math.abs(z-zTarget)>.001){z+=(zTarget-z)*.14;applyZoom()}
+  // eyes
+  const bb=bird.getBoundingClientRect(),ex=bb.left+bb.width*.48,ey=bb.top+bb.height*.45;
+  const[fx,fy]=focusPoint();let dx=fx-ex,dy=fy-ey;const L=Math.hypot(dx,dy)||1;
+  const tx=dx/L*7,ty=dy/L*7;lx+=(tx-lx)*.2;ly+=(ty-ly)*.2;
+  pupL.setAttribute("transform",`translate(${lx} ${ly})`);pupR.setAttribute("transform",`translate(${lx} ${ly})`);
+  const lean=Math.max(-14,Math.min(14,dx/L*10+(z-1)*3));
+  tilt.style.transform=`rotate(${lean}deg) scale(${1+(z-1)*.05})`;
+  // bulbs chase while spinning
+  const ph=Math.floor(performance.now()/(spinning?90:600));
+  bulbs.forEach((b,k)=>b.setAttribute("fill",(k+ph)%2?"#fff6e4":"#ff9a76"));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+setInterval(()=>{if(bird.matches(".dance,.tickle,.flip"))return;bird.classList.add("blink");setTimeout(()=>bird.classList.remove("blink"),140)},3200);
+
+/* Hüdhüd'e dokununca gıdıklanır; arka arkaya 4 dokunuşta takla atar */
+const TK=["hi hi","kıkır","😆","💕","🪶","hi hi hi","kıkır kıkır"];
+let tickles=0,lastTk=0,tkTimer=0;
+function giggle(){const a=ctx();if(!a||!soundOn)return;
+  for(let i=0;i<5;i++){const t=a.currentTime+i*.085,o=a.createOscillator(),v=a.createGain(),f=1150-i*50+(i%2?160:0);
+    o.type="triangle";o.frequency.setValueAtTime(f*.85,t);o.frequency.linearRampToValueAtTime(f*1.15,t+.03);o.frequency.linearRampToValueAtTime(f*.9,t+.07);
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.12,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+.075);
+    o.connect(v).connect(a.destination);o.start(t);o.stop(t+.09)}}
+function tickle(){
+  if(bird.classList.contains("flip"))return;
+  const now=performance.now();tickles=now-lastTk<1300?tickles+1:1;lastTk=now;
+  const flip=tickles>=4;if(flip)tickles=0;
+  bird.classList.remove("tickle","blink");void bird.offsetWidth;bird.classList.add(flip?"flip":"tickle");
+  clearTimeout(tkTimer);tkTimer=setTimeout(()=>bird.classList.remove("tickle","flip"),flip?950:700);
+  const b=bird.getBoundingClientRect();
+  for(let k=0;k<(flip?6:3);k++){const s=document.createElement("span");s.className="tk";
+    s.textContent=TK[Math.floor(Math.random()*TK.length)];
+    s.style.left=(b.left+b.width*(.2+Math.random()*.7))+"px";s.style.top=(b.top+b.height*(.02+Math.random()*.25))+"px";
+    s.style.setProperty("--dx",(Math.random()*70-35)+"px");s.style.setProperty("--rot",(Math.random()*40-20)+"deg");
+    s.style.animationDelay=(k*.08)+"s";s.addEventListener("animationend",()=>s.remove());document.body.appendChild(s)}
+  giggle();if(flip){tone(660,.4,.12,"triangle",.12);tone(990,.52,.2,"triangle",.12)}
+}
+bird.addEventListener("pointerdown",tickle);
+
+/* keyboard */
+addEventListener("keydown",e=>{
+  if(e.key===" "&&!cardOpen){e.preventDefault();spin()}
+  else if(e.key==="m"||e.key==="M")celebrate();
+  else if(e.key==="+"||e.key==="=")zoomTo(zTarget*1.4);
+  else if(e.key==="-")zoomTo(zTarget/1.4);
+  else if(e.key==="Escape")closeCard();
+});
+</script>
+
+</body></html>

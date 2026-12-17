@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eğitici Çocuk Oyunları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141a3c;--card:#1d2550;--gold:#f2c14e;--text:#f4f1e8;--muted:#b8bdd8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#243070,var(--bg) 60%);color:var(--text);min-height:100vh}
+header{text-align:center;padding:48px 20px 24px}
+h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
+h1 span{color:var(--gold)}
+header p{color:var(--muted);max-width:560px;margin:12px auto 0;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:16px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid #2e3878;border-radius:16px;padding:20px;transition:transform .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--gold);outline:none}
+.emoji{font-size:32px}
+.card h2{font-size:18px;margin:10px 0 6px}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.tag{display:inline-block;margin-top:12px;font-size:12px;color:var(--gold);border:1px solid #5a4a20;border-radius:999px;padding:2px 10px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Eğitici <span>Çocuk Oyunları</span></h1>
+  <p>Elif-ba, siyer, dualar ve güzel ahlak konularını oyunla öğreten, tarayıcıda çalışan küçük oyunlar. Kurulum gerekmez, telefonda da açılır.</p>
+</header>
+<main>
+  <a class="card" href="oyunlar/ustun-sapkasi.html"><div class="emoji">🎩</div><h2>Üstün Şapkası</h2><p>Harekeleri oyunla öğreniyoruz.</p><span class="tag">Elif-ba</span></a>
+  <a class="card" href="oyunlar/harf-yarisi.html"><div class="emoji">🏁</div><h2>Harf Yarışı</h2><p>Arap harflerini hızlıca tanıma yarışı.</p><span class="tag">Elif-ba</span></a>
+  <a class="card" href="oyunlar/ayet-kelime-carki.html"><div class="emoji">🎡</div><h2>Âyet Kelime Çarkı</h2><p>Kur'an'dan kelimeler, çarkla.</p><span class="tag">Kur'an</span></a>
+  <a class="card" href="oyunlar/harf-harf-siyer.html"><div class="emoji">📜</div><h2>Harf Harf Siyer</h2><p>Peygamberimizi harf harf tanıyoruz.</p><span class="tag">Siyer</span></a>
+  <a class="card" href="oyunlar/hudhudun-kandil-yolu.html"><div class="emoji">🪔</div><h2>Hüdhüd'ün Kandil Yolu</h2><p>Güzel ahlakı oyunla pekiştiriyoruz.</p><span class="tag">Ahlak</span></a>
+  <a class="card" href="oyunlar/hudhudun-mektuplari.html"><div class="emoji">✉️</div><h2>Hüdhüd'ün Mektupları</h2><p>Hüdhüd'ün getirdiği mektuplarla öğren.</p><span class="tag">Ahlak</span></a>
+  <a class="card" href="oyunlar/husnuzan-ve-suizan.html"><div class="emoji">☀️</div><h2>Hüsnüzan ve Suizan</h2><p>Güneş mi, bulut mu? Sınıf yarışması.</p><span class="tag">Ahlak</span></a>
+  <a class="card" href="oyunlar/amentu-iman-bahcesi.html"><div class="emoji">🌳</div><h2>Âmentü İman Bahçesi</h2><p>İman esaslarını bahçede keşfet.</p><span class="tag">İman</span></a>
+  <a class="card" href="oyunlar/omere-abdest-ogret.html"><div class="emoji">💧</div><h2>Ömer'e Abdest Öğret</h2><p>Abdestin sırasını Ömer'e öğret.</p><span class="tag">İbadet</span></a>
+  <a class="card" href="oyunlar/subhaneke-duasi.html"><div class="emoji">🤲</div><h2>Sübhâneke Duası</h2><p>Sesli olarak duayı adım adım öğren.</p><span class="tag">Dua</span></a>
+  <a class="card" href="oyunlar/roket-ziplat.html"><div class="emoji">🚀</div><h2>Roket Zıplat</h2><p>Dinlenme molası için beceri oyunu.</p><span class="tag">Eğlence</span></a>
+</main>
+<footer>Tüm oyunlar tek dosyalık HTML'dir ve çevrimdışı da çalışır.</footer>
+</body>
+</html>
